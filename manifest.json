@@ -1,0 +1,17 @@
+{
+  "name": "雷诺曼神谕 · 静思占卜",
+  "short_name": "雷诺曼神谕",
+  "description": "原创古典铜版画风格 36 张全套雷诺曼神谕卡，支持热门三张连读/单张/九宫格牌阵、真随机正逆位、问题显式保存与本地记录。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070d1e",
+  "theme_color": "#070d1e",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%230a1315'/%3E%3Crect x='22' y='16' width='84' height='96' rx='10' fill='none' stroke='%23e2c48c' stroke-width='4'/%3E%3Ccircle cx='64' cy='64' r='22' fill='none' stroke='%23e2c48c' stroke-width='3'/%3E%3Cpath d='M64 30 L70 58 L98 64 L70 70 L64 98 L58 70 L30 64 L58 58 Z' fill='%23e2c48c'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
