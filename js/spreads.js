@@ -119,18 +119,18 @@ window.ORACLE_SPREADS = [
   {
     id: 'ln-single-yesno',
     name: '是与否快测',
-    subtitle: '牌性 + 正逆位快判',
+    subtitle: '吉慎牌性快判',
     category: 'single',
     categoryLabel: '单张快抽',
     featured: false,
     count: 1,
     tags: ['快问快答', '直觉倾向'],
-    description: '结合雷诺曼本身「吉 / 慎 / 中性」牌性与当前正逆位，快速感受一个明确问题的倾向（仅供参考）。',
+    description: '结合雷诺曼本身「吉 / 慎 / 中性」牌性与关键词，快速感受一个明确问题的倾向（仅供参考）。',
     sampleQuestions: ['本周主动联系TA会有好回应吗？', '这个小决定今天适合敲定吗？'],
     layoutType: 'single',
-    comboHint: '吉牌正位偏肯定推进，慎牌或逆位提示多观望或先处理障碍。',
+    comboHint: '吉牌多偏向肯定推进，慎牌提示先多观望或处理现实障碍。',
     positions: [
-      { index: 0, label: '倾向答复', short: '答复', hint: '结合牌面吉慎属性、正逆位及关键词感受当下倾向。' }
+      { index: 0, label: '倾向答复', short: '答复', hint: '结合牌面吉慎属性与关键词感受当下倾向。' }
     ]
   },
 

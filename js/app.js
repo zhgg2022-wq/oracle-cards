@@ -35,11 +35,6 @@
     return copy;
   }
 
-  function flipOrientation(allowReversed) {
-    if (!allowReversed) return false;
-    return secureRandomInt(2) === 1;
-  }
-
   function genId() {
     return `${Date.now().toString(36)}-${secureRandomInt(0xffffff).toString(36)}`;
   }
@@ -54,12 +49,10 @@
     drawn: [],
     pickedDeckIndices: new Set(),
     question: '',
-    allowReversed: true,
     activeRecordId: null,
     isViewingHistory: false,
     clearArmed: false,
     lightboxIndex: -1,
-    lightboxTempUpright: false,
     history: []
   };
 
@@ -82,7 +75,6 @@
     questionInput: document.getElementById('questionInput'),
     btnClearQuestion: document.getElementById('btnClearQuestion'),
     btnSaveQuestion: document.getElementById('btnSaveQuestion'),
-    toggleReversed: document.getElementById('toggleReversed'),
     sampleQuestions: document.getElementById('sampleQuestions'),
 
     drawStatusText: document.getElementById('drawStatusText'),
@@ -126,14 +118,13 @@
     lightboxStage: document.getElementById('lightboxStage'),
     lightboxPos: document.getElementById('lightboxPos'),
     lightboxTitle: document.getElementById('lightboxTitle'),
-    lightboxOrient: document.getElementById('lightboxOrient'),
+    lightboxPolarity: document.getElementById('lightboxPolarity'),
     lightboxImg: document.getElementById('lightboxImg'),
     lightboxSub: document.getElementById('lightboxSub'),
     lightboxCounter: document.getElementById('lightboxCounter'),
     btnCloseLightbox: document.getElementById('btnCloseLightbox'),
     btnLightboxPrev: document.getElementById('btnLightboxPrev'),
     btnLightboxNext: document.getElementById('btnLightboxNext'),
-    btnToggleUprightView: document.getElementById('btnToggleUprightView'),
 
     toast: document.getElementById('toast')
   };
@@ -196,13 +187,13 @@
       spreadId: state.currentSpread.id,
       spreadName: state.currentSpread.name,
       question: state.question.trim(),
-      allowReversed: state.allowReversed,
+      allowReversed: false,
       note: el.readingNoteInput.value.trim(),
       cards: state.drawn.map((d, idx) => ({
         posIndex: idx,
         cardId: d.card.id,
         cardName: `${d.card.numLabel} ${d.card.name}`,
-        reversed: !!d.reversed
+        reversed: false
       }))
     };
 
@@ -360,27 +351,25 @@
       `;
     }
 
-    const { card, reversed, revealed } = drawnItem;
-    const orientText = reversed ? '逆位' : '正位';
-    const orientCls = reversed ? 'reversed' : 'upright';
+    const { card, revealed } = drawnItem;
 
     return `
       <div class="tarot-slot" data-pos="${pos.index}">
         <span class="slot-label">${escapeHtml(pos.label)}</span>
-        <div class="card-frame ${revealed ? 'revealed' : ''}" data-pos="${pos.index}" role="button" tabindex="0" aria-label="${escapeHtml(pos.label)}：${revealed ? `${card.numLabel} ${card.name} ${orientText}` : '未翻开，点击翻牌'}">
+        <div class="card-frame ${revealed ? 'revealed' : ''}" data-pos="${pos.index}" role="button" tabindex="0" aria-label="${escapeHtml(pos.label)}：${revealed ? `${card.numLabel} ${card.name}` : '未翻开，点击翻牌'}">
           <div class="card-inner">
             <div class="card-face card-back">
               <img src="${CARD_BACK}" alt="雷诺曼神谕牌背面" draggable="false">
             </div>
-            <div class="card-face card-front ${reversed ? 'reversed' : ''}">
-              <img src="${card.img}" alt="${escapeHtml(card.numLabel + ' ' + card.name)} ${orientText}" loading="eager" draggable="false">
+            <div class="card-face card-front">
+              <img src="${card.img}" alt="${escapeHtml(card.numLabel + ' ' + card.name)}" loading="eager" draggable="false">
             </div>
           </div>
         </div>
         <div class="slot-caption">
           ${revealed ? `
             <span class="slot-card-name">${escapeHtml(card.numLabel)} · ${escapeHtml(card.name)}</span>
-            <span class="orientation-pill ${orientCls}">${orientText}</span>
+            <span class="polarity-pill ${card.polarity}">${escapeHtml(card.polarityLabel)}</span>
           ` : ''}
         </div>
       </div>
@@ -491,7 +480,6 @@
     const spread = state.currentSpread;
     if (!spread) return;
     state.question = el.questionInput.value.trim();
-    state.allowReversed = el.toggleReversed.checked;
     state.isViewingHistory = false;
     state.activeRecordId = null;
     el.readingNoteInput.value = '';
@@ -499,7 +487,7 @@
     state.shuffledDeck = shuffleArray(DECK);
     state.drawn = state.shuffledDeck.slice(0, spread.count).map((card) => ({
       card,
-      reversed: flipOrientation(state.allowReversed),
+      reversed: false,
       revealed: false
     }));
     state.phase = 'ready';
@@ -517,7 +505,6 @@
     const spread = state.currentSpread;
     if (!spread) return;
     state.question = el.questionInput.value.trim();
-    state.allowReversed = el.toggleReversed.checked;
     state.isViewingHistory = false;
     state.activeRecordId = null;
     el.readingNoteInput.value = '';
@@ -542,7 +529,7 @@
         btn.classList.add('picked');
         state.drawn.push({
           card: state.shuffledDeck[idx],
-          reversed: flipOrientation(state.allowReversed),
+          reversed: false,
           revealed: false
         });
         if (state.drawn.length >= spread.count) {
@@ -604,15 +591,13 @@
     el.readingQuestionDisplay.textContent = q ? `提问：${q}` : '未填写问题 · 静默直觉抽取';
 
     const revealed = state.drawn.filter((d) => d && d.revealed);
-    const revCount = revealed.filter((d) => d.reversed).length;
-    const upCount = revealed.length - revCount;
     const posCount = revealed.filter((d) => d.card.polarity === 'positive').length;
     const negCount = revealed.filter((d) => d.card.polarity === 'negative').length;
     const neuCount = revealed.length - posCount - negCount;
 
     el.readingSummaryStats.innerHTML = `
       <span class="stat-chip">吉 <strong>${posCount}</strong> · 中 <strong>${neuCount}</strong> · 慎 <strong>${negCount}</strong></span>
-      <span class="stat-chip">正位 <strong>${upCount}</strong> · 逆位 <strong>${revCount}</strong></span>
+      <span class="stat-chip">传统纯正位</span>
     `;
 
     // 雷诺曼组合连读灵感
@@ -623,8 +608,7 @@
         .map((pos) => {
           const d = state.drawn[pos.index];
           if (!d || !d.revealed) return null;
-          const info = d.reversed ? d.card.reversed : d.card.upright;
-          return `【${d.card.name}${d.reversed ? '·逆' : ''}】${info.shortPhrase}`;
+          return `【${d.card.name}】${d.card.upright.shortPhrase}`;
         })
         .filter(Boolean)
         .join(' → ');
@@ -650,15 +634,13 @@
         `;
       }
 
-      const { card, reversed } = item;
-      const data = reversed ? card.reversed : card.upright;
-      const orientText = reversed ? '逆位' : '正位';
-      const orientCls = reversed ? 'reversed' : 'upright';
+      const { card } = item;
+      const data = card.upright;
 
       return `
         <article class="reading-card-item" id="reading-pos-${pos.index}">
-          <div class="reading-thumb ${reversed ? 'reversed' : ''}" data-pos="${pos.index}" role="button" tabindex="0" aria-label="放大查看 ${escapeHtml(card.name)}">
-            <img src="${card.img}" alt="${escapeHtml(card.numLabel + ' ' + card.name)} ${orientText}" loading="lazy">
+          <div class="reading-thumb" data-pos="${pos.index}" role="button" tabindex="0" aria-label="放大查看 ${escapeHtml(card.name)}">
+            <img src="${card.img}" alt="${escapeHtml(card.numLabel + ' ' + card.name)}" loading="lazy">
           </div>
           <div class="reading-body">
             <div class="reading-pos-row">
@@ -667,13 +649,12 @@
             </div>
             <div class="reading-card-title-row">
               <h3>${escapeHtml(card.numLabel)} · ${escapeHtml(card.name)}</h3>
-              <span class="orientation-pill ${orientCls}">${orientText}</span>
               <span class="polarity-pill ${card.polarity}">${escapeHtml(card.polarityLabel)}</span>
               <span class="reading-card-en">${escapeHtml(card.en)}</span>
             </div>
             <div class="reading-meta-line">传统扑克对应：${escapeHtml(card.playingCard)}（${escapeHtml(card.suitName)}）</div>
             <div class="keyword-group">
-              ${data.keywords.map((kw) => `<span class="kw-chip ${reversed ? 'reversed' : ''}">${escapeHtml(kw)}</span>`).join('')}
+              ${data.keywords.map((kw) => `<span class="kw-chip">${escapeHtml(kw)}</span>`).join('')}
             </div>
             <p class="reading-summary">${escapeHtml(data.summary)}</p>
           </div>
@@ -705,7 +686,6 @@
     const item = state.drawn[posIndex];
     if (!item || !item.revealed) return;
     state.lightboxIndex = posIndex;
-    state.lightboxTempUpright = false;
     updateLightboxUI();
     el.cardLightbox.classList.remove('hidden');
     document.body.classList.add('modal-open');
@@ -716,7 +696,6 @@
     el.cardLightbox.classList.add('hidden');
     document.body.classList.remove('modal-open');
     state.lightboxIndex = -1;
-    state.lightboxTempUpright = false;
   }
 
   function stepLightbox(delta) {
@@ -725,7 +704,6 @@
     const cur = list.indexOf(state.lightboxIndex);
     if (cur === -1) return;
     state.lightboxIndex = list[(cur + delta + list.length) % list.length];
-    state.lightboxTempUpright = false;
     updateLightboxUI();
   }
 
@@ -736,22 +714,15 @@
     if (!spread || !item) return;
 
     const pos = spread.positions[idx];
-    const { card, reversed } = item;
-    const orientText = reversed ? '逆位' : '正位';
+    const { card } = item;
     el.lightboxPos.textContent = pos ? `${idx + 1}. ${pos.label}` : '';
     el.lightboxTitle.textContent = `${card.numLabel} ${card.name}`;
-    el.lightboxOrient.textContent = orientText;
-    el.lightboxOrient.className = `orientation-pill ${reversed ? 'reversed' : 'upright'}`;
-    el.lightboxSub.textContent = `${card.playingCard} · ${card.en} · ${card.polarityLabel}`;
+    el.lightboxPolarity.textContent = card.polarityLabel;
+    el.lightboxPolarity.className = `polarity-pill ${card.polarity}`;
+    el.lightboxSub.textContent = `${card.playingCard} · ${card.en}`;
     el.lightboxImg.src = card.img;
-    el.lightboxImg.alt = `${card.name} ${orientText}`;
-    el.lightboxImg.classList.toggle('is-reversed', reversed && !state.lightboxTempUpright);
-
-    el.btnToggleUprightView.classList.toggle('hidden', !reversed);
-    if (reversed) {
-      el.btnToggleUprightView.classList.toggle('active', state.lightboxTempUpright);
-      el.btnToggleUprightView.textContent = state.lightboxTempUpright ? '恢复逆位视角' : '临时正置看图';
-    }
+    el.lightboxImg.alt = `${card.numLabel} ${card.name}`;
+    el.lightboxImg.classList.remove('is-reversed');
 
     const list = getRevealedIndices();
     const hasMulti = list.length > 1;
@@ -824,9 +795,8 @@
     state.currentSpread.positions.forEach((pos) => {
       const d = state.drawn[pos.index];
       if (!d || !d.revealed) return;
-      const orient = d.reversed ? '逆位' : '正位';
-      const info = d.reversed ? d.card.reversed : d.card.upright;
-      lines.push(`${pos.index + 1}. ${pos.label}：${d.card.numLabel} ${d.card.name}（${orient} · ${d.card.polarityLabel}）`);
+      const info = d.card.upright;
+      lines.push(`${pos.index + 1}. ${pos.label}：${d.card.numLabel} ${d.card.name}（${d.card.polarityLabel}）`);
       lines.push(`   关键词：${info.keywords.join(' / ')}`);
       lines.push(`   解读：${info.summary}`);
     });
@@ -884,7 +854,7 @@
           ${rec.question ? escapeHtml(rec.question) : '未填写问题 · 静默抽取'}
         </div>
         <div class="history-chips">
-          ${rec.cards.map((c) => `<span class="h-chip ${c.reversed ? 'reversed' : ''}">${escapeHtml(c.cardName)}·${c.reversed ? '逆' : '正'}</span>`).join('')}
+          ${rec.cards.map((c) => `<span class="h-chip">${escapeHtml(c.cardName)}</span>`).join('')}
         </div>
         ${rec.note ? `<div style="font-size:12px;color:var(--text-muted);border-left:2px solid var(--border);padding-left:8px;">${escapeHtml(rec.note)}</div>` : ''}
         <div class="history-item-actions">
@@ -917,18 +887,16 @@
 
     state.currentSpread = spread;
     state.question = rec.question || '';
-    state.allowReversed = rec.allowReversed !== false;
     state.activeRecordId = rec.id;
     state.isViewingHistory = true;
     state.drawn = rec.cards.map((c) => ({
       card: getCardById(c.cardId) || DECK[0],
-      reversed: !!c.reversed,
+      reversed: false,
       revealed: true
     }));
     state.phase = 'revealed';
 
     el.questionInput.value = state.question;
-    el.toggleReversed.checked = state.allowReversed;
     el.readingNoteInput.value = rec.note || '';
     el.topSpreadName.textContent = spread.name;
     el.topSpreadCount.textContent = `${spread.count} 张 · ${spread.subtitle}`;
@@ -974,11 +942,6 @@
       renderSampleQuestions();
       updateQuestionBtnState();
       el.questionInput.focus();
-    });
-
-    el.toggleReversed.addEventListener('change', () => {
-      state.allowReversed = el.toggleReversed.checked;
-      showToast(state.allowReversed ? '已开启正逆位随机' : '当前仅抽传统正位');
     });
 
     el.btnQuickDraw.addEventListener('click', quickRandomDraw);
@@ -1036,10 +999,6 @@
     el.lightboxStage.addEventListener('click', (e) => { if (e.target === el.lightboxStage) closeLightbox(); });
     el.btnLightboxPrev.addEventListener('click', () => stepLightbox(-1));
     el.btnLightboxNext.addEventListener('click', () => stepLightbox(1));
-    el.btnToggleUprightView.addEventListener('click', () => {
-      state.lightboxTempUpright = !state.lightboxTempUpright;
-      updateLightboxUI();
-    });
 
     let sx = 0, sy = 0;
     el.lightboxStage.addEventListener('touchstart', (e) => {

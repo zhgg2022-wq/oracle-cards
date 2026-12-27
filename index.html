@@ -99,7 +99,7 @@
       <div class="hero">
         <p class="hero-kicker">✧ Petit Lenormand · 1799 希望之戏原版 ✧</p>
         <h1 class="hero-title">选择你的神谕牌阵</h1>
-        <p class="hero-desc">主打三张连读与单张快抽 · 全套 36 张经典雷诺曼 · 真随机洗牌 · 含正逆位与组合解读</p>
+        <p class="hero-desc">主打三张连读与单张快抽 · 全套 36 张经典雷诺曼 · 真随机洗牌 · 传统纯正位组合解读</p>
       </div>
 
       <div class="filter-bar" role="tablist" aria-label="牌阵分类">
@@ -113,7 +113,7 @@
 
       <footer class="home-footer">
         <p>采用大英博物馆馆藏 1799 年公有领域《希望之戏》（Das Spiel der Hoffnung）原版雷诺曼 36 张牌面（原版为素白背面，此处配 1860 年法国 Grimaud 古典蓝格纹原版牌背）· 记录仅存本地浏览器</p>
-        <p class="disclaimer">提示：传统雷诺曼以正位组合连读为主，本工具默认开启正逆位随机（可随时关闭）。仅供自我觉察与趣味启发，不作为医疗、法律或投资依据。</p>
+        <p class="disclaimer">遵循传统雷诺曼习惯，全部为正位组合连读。仅供自我觉察与趣味启发，不作为医疗、法律或投资依据。</p>
       </footer>
     </section>
 
@@ -130,11 +130,6 @@
               <button id="btnSaveQuestion" class="save-question-btn hidden" type="button">保存</button>
             </div>
           </div>
-          <label class="toggle-chip" title="默认开启 50/50 正逆位随机；关闭后为传统纯正位模式">
-            <input id="toggleReversed" type="checkbox" checked>
-            <span class="toggle-track"><span class="toggle-thumb"></span></span>
-            <span class="toggle-label">包含逆位</span>
-          </label>
         </div>
 
         <div id="sampleQuestions" class="sample-questions"></div>
@@ -225,7 +220,7 @@
           </div>
         </div>
 
-        <p class="reading-footer-note">随机算法：<code>crypto.getRandomValues()</code> 拒绝采样 + Fisher-Yates 无偏洗牌 · 每张牌独立 50/50 判定正逆位（若已开启逆位）。</p>
+        <p class="reading-footer-note">随机算法：<code>crypto.getRandomValues()</code> 拒绝采样 + Fisher-Yates 无偏洗牌 · 传统雷诺曼纯正位抽取。</p>
       </section>
     </section>
   </main>
@@ -254,7 +249,7 @@
         <div class="lightbox-caption">
           <span id="lightboxPos" class="lightbox-pos">核心主题</span>
           <span id="lightboxTitle" class="lightbox-title">01 骑士</span>
-          <span id="lightboxOrient" class="orientation-pill upright">正位</span>
+          <span id="lightboxPolarity" class="polarity-pill neutral">中性偏吉</span>
         </div>
         <button id="btnCloseLightbox" class="icon-btn icon-only lightbox-close" type="button" aria-label="关闭放大预览">×</button>
       </div>
@@ -273,7 +268,6 @@
 
       <div class="lightbox-bottom">
         <span id="lightboxSub" class="lightbox-sub">♥ 9 · The Rider</span>
-        <button id="btnToggleUprightView" class="lightbox-upright-btn hidden" type="button">临时正置看图</button>
         <span id="lightboxCounter" class="lightbox-counter">1 / 3</span>
       </div>
     </div>
@@ -282,8 +276,8 @@
   <!-- 轻提示 Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/cards.js?v=2"></script>
-  <script src="js/spreads.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/cards.js?v=3"></script>
+  <script src="js/spreads.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
